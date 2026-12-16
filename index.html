@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="GPTBot" content="noindex, nofollow" />
+  <meta name="CCBot" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="./assets/shield.js"></script>
+  <title>Mining Game 2.0 : Rex Overdrive</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar__left">
+      <span class="brand">MINING GAME 2.0 · REX</span>
+      <span class="badge badge--gold"><strong id="shardsDisplay">0</strong> ÉCLATS</span>
+      <span class="badge badge--teal">CHANCE <strong id="luckDisplay">x1.0</strong></span>
+      <span class="badge badge--violet">PRESTIGE <strong id="rebirthDisplay">0</strong></span>
+    </div>
+    <div class="topbar__right">
+      <button type="button" id="btnSound" class="btn btn--sm">SFX : ON</button>
+      <button type="button" id="btnStats" class="btn btn--sm">STATS</button>
+      <button type="button" id="btnAchievements" class="btn btn--sm">SUCCÈS <span id="achBadge">0/20</span></button>
+      <button type="button" id="btnExport" class="btn btn--sm">EXPORT</button>
+      <button type="button" id="btnImport" class="btn btn--sm">IMPORT</button>
+      <button type="button" id="btnAdmin" class="btn btn--sm">ADMIN</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- COLONNE GAUCHE : CŒUR DE MINAGE + BIOMES + BOUTIQUE -->
+    <section class="panel panel--mine">
+      <div class="biome-bar" id="biomeBar"></div>
+
+      <div class="mine-stage">
+        <button type="button" id="mineCore" class="mine-core" aria-label="Miner un minerai">
+          <span class="mine-core__ring"></span>
+          <span class="mine-core__glyph">⛏</span>
+          <span class="mine-core__label">MINER</span>
+          <span class="mine-core__sub" id="minePowerLabel">x1 par clic · Espace ou M</span>
+        </button>
+
+        <div class="fever-box">
+          <div class="fever-box__top">
+            <span id="feverLabel">FIÈVRE COSMIQUE</span>
+            <span id="feverPct">0%</span>
+          </div>
+          <div class="progress"><div class="progress__fill" id="feverBar"></div></div>
+        </div>
+
+        <div class="last-drop" id="lastDropBox">
+          <span class="last-drop__kicker" id="lastDropRarity">PRÊT À MINER</span>
+          <strong class="last-drop__name" id="lastDropName">Clique sur le cristal pour commencer</strong>
+          <span class="last-drop__msg" id="funnyMsg">Un gisement cosmique attend d'être exploré...</span>
+        </div>
+
+        <div class="quick-controls">
+          <button type="button" id="autoMineToggle" class="btn btn--teal">AUTO MINE : OFF</button>
+          <button type="button" id="btnRebirth" class="btn btn--violet">ASCENSION (+100%)</button>
+          <button type="button" id="btnReset" class="btn btn--danger">RESET</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><span>ROLLS</span><strong id="totalRolls">0</strong></div>
+          <div class="kpi"><span>TOTAL MINÉ</span><strong id="totalMined">0</strong></div>
+          <div class="kpi"><span>CODEX</span><strong id="uniqueMined">0 / 201</strong></div>
+        </div>
+      </div>
+
+      <!-- BOUTIQUE D'AMÉLIORATIONS -->
+      <div class="shop">
+        <h2 class="panel__title">BOUTIQUE ET AMÉLIORATIONS</h2>
+        <div class="shop-grid" id="shopGrid"></div>
+      </div>
+    </section>
+
+    <!-- COLONNE DROITE : INVENTAIRE & CODEX -->
+    <section class="panel panel--codex">
+      <div class="codex-head">
+        <div>
+          <h2 class="panel__title">INVENTAIRE ET CODEX</h2>
+          <p class="codex-sub"><strong id="codexCount">0</strong> affichés · 201 minerais répartis sur 18 raretés</p>
+        </div>
+        <div class="codex-tools">
+          <input type="search" id="searchInput" class="input" placeholder="Rechercher (Narox, Cosmic, Singularity...)" />
+          <select id="rarityFilter" class="input" aria-label="Filtrer par rareté"></select>
+          <button type="button" id="btnShowMissing" class="btn btn--sm">CODEX : INVENTAIRE</button>
+          <button type="button" id="btnSort" class="btn btn--sm">TRI : RARETÉ</button>
+        </div>
+      </div>
+
+      <div class="codex-list" id="codexList"></div>
+    </section>
+  </main>
+
+  <!-- BANNIÈRE DE DROP RARE -->
+  <div class="rare-banner" id="rareBanner" role="status" aria-live="polite"></div>
+
+  <!-- MODALE SUCCÈS -->
+  <div class="modal" id="modalAchievements" aria-hidden="true">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2>SUCCÈS ET DÉFIS</h2>
+        <button type="button" class="btn btn--sm" data-close="modalAchievements">✕</button>
+      </div>
+      <div class="modal__body" id="achievementsBody"></div>
+    </div>
+  </div>
+
+  <!-- MODALE STATS & HALL OF FAME -->
+  <div class="modal" id="modalStats" aria-hidden="true">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2>STATISTIQUES ET HALL OF FAME</h2>
+        <button type="button" class="btn btn--sm" data-close="modalStats">✕</button>
+      </div>
+      <div class="modal__body" id="statsBody"></div>
+    </div>
+  </div>
+
+  <!-- MODALE ADMIN (PIN 1337) -->
+  <div class="modal" id="modalAdmin" aria-hidden="true">
+    <div class="modal__box">
+      <div class="modal__head">
+        <h2>PANNEAU ADMIN</h2>
+        <button type="button" class="btn btn--sm" data-close="modalAdmin">✕</button>
+      </div>
+      <div class="modal__body">
+        <div id="adminLockView" class="admin-row">
+          <input type="password" id="adminPinInput" class="input" placeholder="Code PIN" />
+          <button type="button" id="btnAdminUnlock" class="btn btn--teal">DÉVERROUILLER</button>
+        </div>
+        <div id="adminControls" class="admin-panel is-hidden">
+          <div class="admin-row">
+            <select id="adminMineralSelect" class="input"></select>
+            <input type="number" id="adminAmountInput" class="input" value="1" min="1" style="max-width:110px;" />
+            <button type="button" id="btnAdminGive" class="btn btn--teal">DONNER</button>
+          </div>
+          <div class="admin-row">
+            <button type="button" id="btnAdminRoll100" class="btn">ROLL x100</button>
+            <button type="button" id="btnAdminRoll1000" class="btn">ROLL x1000</button>
+            <button type="button" id="btnAdminShards" class="btn btn--gold">+1M ÉCLATS</button>
+            <button type="button" id="btnAdminLock" class="btn btn--danger">VERROUILLER</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js" defer></script>
+</body>
+</html>
